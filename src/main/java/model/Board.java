@@ -1,4 +1,6 @@
-package com.comp2042;
+package model;
+
+import view.ClearRow;
 
 public interface Board {
 
@@ -9,6 +11,10 @@ public interface Board {
     boolean moveBrickRight();
 
     boolean rotateLeftBrick();
+
+    boolean hardDropBrick();
+
+    boolean holdBrick();
 
     boolean createNewBrick();
 

@@ -1,4 +1,4 @@
-package com.comp2042;
+package controller.game;
 
 public final class MoveEvent {
     private final EventType eventType;

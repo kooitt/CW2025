@@ -1,5 +1,6 @@
-package com.comp2042;
+package model;
 
+import view.NextShapeInfo;
 import com.comp2042.logic.bricks.Brick;
 
 public class BrickRotator {
@@ -26,5 +27,8 @@ public class BrickRotator {
         currentShape = 0;
     }
 
+    public Brick getBrick() {
+        return brick;
+    }
 
 }

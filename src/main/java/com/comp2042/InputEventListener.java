@@ -11,4 +11,8 @@ public interface InputEventListener {
     ViewData onRotateEvent(MoveEvent event);
 
     void createNewGame();
+
+    int[][] getBoardMatrix();
+
+    void onHoldEvent();
 }

@@ -1,10 +1,12 @@
 package com.comp2042;
 
+import java.awt.Point;
+import java.util.List;
+import java.util.function.Consumer;
+
 import com.comp2042.logic.bricks.Brick;
 import com.comp2042.logic.bricks.BrickGenerator;
 import com.comp2042.logic.bricks.RandomBrickGenerator;
-
-import java.awt.*;
 
 public class SimpleBoard implements Board {
 
@@ -15,6 +17,8 @@ public class SimpleBoard implements Board {
     private int[][] currentGameMatrix;
     private Point currentOffset;
     private final Score score;
+    private Consumer<List<Brick>> nextBricksQueueConsumer; // Updated consumer to handle a List of Bricks for the queue display
+    private int gameOverRow = 2;
 
     public SimpleBoard(int width, int height) {
         this.width = width;
@@ -23,6 +27,34 @@ public class SimpleBoard implements Board {
         brickGenerator = new RandomBrickGenerator();
         brickRotator = new BrickRotator();
         score = new Score();
+    }
+
+    // Set action to update the next brick queue preview 
+    public void setNextBricksQueueConsumer (Consumer<List<Brick>> nextBricksQueueConsumer) {
+        this.nextBricksQueueConsumer = nextBricksQueueConsumer;
+    }
+
+    // Return the queue of next bricks
+    public List<Brick> getNextBricksQueue() {
+        return brickGenerator.getNextBricksQueue();
+    }
+
+    // Get just the immediate the next brick (if needed for logic)
+    public Brick getNextBrick() {
+        return brickGenerator.getNextBrick();
+    }
+
+    public void setGameOverRow(int row) {
+        this.gameOverRow = row;
+    }
+
+    public BrickRotator getBrickRotator() {
+        return brickRotator;
+    }
+
+    public void setCurrentBrick(Brick brick) {
+        brickRotator.setBrick(brick);
+        currentOffset = new Point (4, gameOverRow); // Reset spawn position
     }
 
     @Override
@@ -85,7 +117,13 @@ public class SimpleBoard implements Board {
     public boolean createNewBrick() {
         Brick currentBrick = brickGenerator.getBrick();
         brickRotator.setBrick(currentBrick);
-        currentOffset = new Point(4, 10);
+        currentOffset = new Point(4, gameOverRow);
+
+        // Notify the GUI with the new queue
+        if (nextBricksQueueConsumer != null) {
+            nextBricksQueueConsumer.accept(brickGenerator.getNextBricksQueue());
+        }
+
         return MatrixOperations.intersect(currentGameMatrix, brickRotator.getCurrentShape(), (int) currentOffset.getX(), (int) currentOffset.getY());
     }
 

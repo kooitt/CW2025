@@ -1,11 +1,11 @@
 package com.comp2042;
 
+import java.net.URL;
+import java.util.ResourceBundle;
+
 import com.comp2042.ui.controllers.GameController;
 import com.comp2042.ui.controllers.GuiController;
 import com.comp2042.ui.controllers.TwoPlayerGuiController;
-
-import java.net.URL;
-import java.util.ResourceBundle;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -23,6 +23,7 @@ public class Main extends Application {
     public void start(Stage primaryStage) throws Exception {
         this.primaryStage = primaryStage;
         primaryStage.setTitle("TetrisJFX");
+        primaryStage.setResizable(false);
 
         // Create scene once with 800x600 to accommodate both game modes
         scene = new Scene(new Pane(), 800, 600);

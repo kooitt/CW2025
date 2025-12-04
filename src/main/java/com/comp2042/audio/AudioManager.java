@@ -14,6 +14,7 @@ public class AudioManager {
     private MediaPlayer breakSound;
     private MediaPlayer gameOverMusic;
     private MediaPlayer buttonSound;
+    private MediaPlayer hardDropSound;
 
     /**
      * Plays the background music for single-player gameplay
@@ -152,6 +153,24 @@ public class AudioManager {
             buttonSound.play();
         } catch (Exception e) {
             System.err.println("Failed to load button sound: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Plays the hard drop sound effect when a piece is hard dropped
+     */
+    public void playHardDropSound() {
+        try {
+            if (hardDropSound != null) {
+                hardDropSound.stop();
+            }
+            String soundPath = getClass().getResource("/audio/hard_drop.wav").toExternalForm();
+            Media media = new Media(soundPath);
+            hardDropSound = new MediaPlayer(media);
+            hardDropSound.setVolume(0.6);
+            hardDropSound.play();
+        } catch (Exception e) {
+            System.err.println("Failed to load hard drop sound: " + e.getMessage());
         }
     }
 

@@ -245,6 +245,9 @@ public class GuiController implements Initializable {
 
     public void hardDrop() {
         if (isPause.getValue() == Boolean.FALSE) {
+            // Play hard drop sound
+            audioManager.playHardDropSound();
+
             // Get current brick position before hard drop
             ViewData currentBrick = gameRenderer.getCurrentBrickData();
             if (currentBrick != null) {

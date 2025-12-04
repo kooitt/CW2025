@@ -1,22 +1,31 @@
 package com.comp2042.ui.panels;
 
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Text;
 
-public class VictoryPanel extends VBox {
+public class VictoryPanel extends BorderPane {
 
     private Text victoryText;
     private Button newGameButton;
     private Button homeButton;
 
     public VictoryPanel() {
-        setAlignment(Pos.CENTER);
-        setSpacing(30);
-        setStyle("-fx-background-color: rgba(0, 0, 0, 0.85);");
-        setPrefSize(800, 600);
+        // Add translucent background overlay for full screen
+        this.getStyleClass().add("pauseOverlay");
+        this.setPrefSize(800, 600);
+
+        // Create container with brownish styling (not full screen)
+        VBox container = new VBox(30);
+        container.setAlignment(Pos.CENTER);
+        container.getStyleClass().add("sidebarPanel");
+        container.setMaxWidth(350);
+        container.setMaxHeight(400);
+        container.setPadding(new Insets(30));
 
         victoryText = new Text("PLAYER 1 WINS!");
         victoryText.getStyleClass().add("victoryStyle");
@@ -30,7 +39,8 @@ public class VictoryPanel extends VBox {
         homeButton.getStyleClass().add("ipad-dark-grey");
         homeButton.setPrefWidth(200);
 
-        getChildren().addAll(victoryText, newGameButton, homeButton);
+        container.getChildren().addAll(victoryText, newGameButton, homeButton);
+        setCenter(container);
     }
 
     public void setWinner(int playerNumber) {

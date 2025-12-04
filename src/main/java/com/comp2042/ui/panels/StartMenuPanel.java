@@ -26,6 +26,8 @@ import javafx.scene.paint.Color;
 import javafx.scene.paint.LinearGradient;
 import javafx.scene.paint.Stop;
 import javafx.scene.shape.Rectangle;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.util.Duration;
 
 /**
@@ -55,7 +57,7 @@ public class StartMenuPanel extends StackPane {
 
         // Set background image
         try {
-            String imagePath = getClass().getResource("/home_bg.png").toExternalForm();
+            String imagePath = getClass().getResource("/background.png").toExternalForm();
             BackgroundImage bgImage = new BackgroundImage(
                 new javafx.scene.image.Image(imagePath),
                 BackgroundRepeat.NO_REPEAT,
@@ -101,8 +103,26 @@ public class StartMenuPanel extends StackPane {
 
         menuBox.getChildren().addAll(playButton, twoPlayerButton, controlsButton, quitButton);
 
-        // Stack background behind menu
-        this.getChildren().addAll(backgroundPane, menuBox);
+        // Create logo overlay pane
+        Pane logoPane = new Pane();
+        logoPane.setPrefSize(800, 600);
+
+        try {
+            String logoPath = getClass().getResource("/tetris_logo.png").toExternalForm();
+            BackgroundImage logoImage = new BackgroundImage(
+                new Image(logoPath),
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundPosition.CENTER,
+                new BackgroundSize(800, 600, false, false, false, false)
+            );
+            logoPane.setBackground(new Background(logoImage));
+        } catch (Exception e) {
+            System.err.println("Failed to load Tetris logo: " + e.getMessage());
+        }
+
+        // Stack background, logo, then menu
+        this.getChildren().addAll(backgroundPane, logoPane, menuBox);
 
         // Initialize falling pieces
         initializeFallingPieces();
@@ -126,10 +146,20 @@ public class StartMenuPanel extends StackPane {
     }
 
     private void initializeFallingPieces() {
-        // Create initial pieces spread evenly across the screen
+        // Create initial pieces with better distribution to avoid overlapping
         int numPieces = 25;
+
+        // Create depth layers for better distribution
+        double[] depthLayers = {0.15, 0.35, 0.55, 0.75, 0.95};
+
         for (int i = 0; i < numPieces; i++) {
-            FallingPiece piece = createRandomPiece();
+            // Assign depth from layers with some randomness
+            int layerIndex = i % depthLayers.length;
+            double baseDepth = depthLayers[layerIndex];
+            double depth = baseDepth + (random.nextDouble() - 0.5) * 0.15; // Add variation
+            depth = Math.max(0, Math.min(1, depth)); // Clamp to 0-1
+
+            FallingPiece piece = createRandomPiece(depth, i, numPieces);
             // Spread pieces evenly across the screen height plus some above
             piece.y = -100 + (i * (610.0 / numPieces)) + random.nextDouble() * 30;
             piece.pane.setLayoutY(piece.y);
@@ -138,19 +168,16 @@ public class StartMenuPanel extends StackPane {
         }
     }
 
-    private FallingPiece createRandomPiece() {
+    private FallingPiece createRandomPiece(double depth, int index, int totalPieces) {
         int type = random.nextInt(GameConstants.TETROMINOES.length);
         int[][] shape = GameConstants.TETROMINOES[type];
         Color baseColor = GameConstants.TETROMINO_COLORS[type];
 
-        // Random depth (0 = far/small, 1 = close/large)
-        double depth = random.nextDouble();
-
         // Scale based on depth (10-25 pixels per block) - larger pieces
         double blockSize = 10 + depth * 15;
 
-        // Opacity based on depth (more visible overall)
-        double opacity = 0.3 + (1 - depth) * 0.4;
+        // Opacity based on depth (closer = more visible, further = less visible)
+        double opacity = 0.2 + depth * 0.5;
 
         Pane piecePane = new Pane();
 
@@ -168,22 +195,39 @@ public class StartMenuPanel extends StackPane {
             }
         }
 
-        // Apply blur for foreground pieces (larger = closer = more blur)
-        if (depth > 0.6) {
-            piecePane.setEffect(new GaussianBlur(depth * 3));
+        // Apply blur for background pieces (smaller = further = more blur)
+        if (depth < 0.4) {
+            piecePane.setEffect(new GaussianBlur((1 - depth) * 4));
         }
 
         FallingPiece piece = new FallingPiece();
         piece.pane = piecePane;
-        piece.x = random.nextDouble() * 750;  // Updated for 800px width
+
+        // Create a grid-based scatter pattern to reduce overlapping
+        // Divide screen into columns based on depth layer
+        int numColumns = 5;
+        int columnWidth = 800 / numColumns;
+        int column = index % numColumns;
+
+        // Add randomness within the column
+        piece.x = (column * columnWidth) + random.nextDouble() * (columnWidth - 100);
+        piece.x = Math.max(0, Math.min(750, piece.x)); // Keep within bounds
+
         piece.y = -50 - random.nextDouble() * 100; // Start above screen
-        piece.speed = 0.3 + depth * 0.7; // Faster when closer (parallax)
+        piece.speed = 0.3 + depth * 0.5; // Faster when closer (parallax)
         piece.depth = depth;
 
         piecePane.setLayoutX(piece.x);
         piecePane.setLayoutY(piece.y);
 
         return piece;
+    }
+
+    private FallingPiece createRandomPiece() {
+        // Overload for when pieces respawn
+        double depth = random.nextDouble();
+        int randomIndex = random.nextInt(25);
+        return createRandomPiece(depth, randomIndex, 25);
     }
 
     private void startAnimation() {

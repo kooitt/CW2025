@@ -1,5 +1,13 @@
-package com.comp2042;
+package com.comp2042.tetris.controller;
 
+import com.comp2042.tetris.events.EventSource;
+import com.comp2042.tetris.events.EventType;
+import com.comp2042.tetris.events.InputEventListener;
+import com.comp2042.tetris.events.MoveEvent;
+import com.comp2042.tetris.model.DownData;
+import com.comp2042.tetris.model.ViewData;
+import com.comp2042.tetris.view.GameOverPanel;
+import com.comp2042.tetris.view.NotificationPanel;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.beans.property.BooleanProperty;
@@ -10,6 +18,7 @@ import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.Group;
+import javafx.scene.control.Button;
 import javafx.scene.effect.Reflection;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
@@ -22,7 +31,10 @@ import javafx.util.Duration;
 
 import java.net.URL;
 import java.util.ResourceBundle;
+import javafx.scene.control.Label;
 
+//manages GUI, handles user input, updates the display of game board and current brick
+//shows notifs for scoring, controls game over and new game states
 public class GuiController implements Initializable {
 
     private static final int BRICK_SIZE = 20;
@@ -39,12 +51,27 @@ public class GuiController implements Initializable {
     @FXML
     private GameOverPanel gameOverPanel;
 
+    //added replay button
+    @FXML
+    private Button replayButton;
+
+    //added pause button
+    @FXML
+    private Button pauseButton;
+
+    //added scoreLabel
+    @FXML
+    private Label scoreLabel;
+
+    //stores rectangles representing game board
     private Rectangle[][] displayMatrix;
 
     private InputEventListener eventListener;
 
+    //stores rectangles for the current block
     private Rectangle[][] rectangles;
 
+    //controls automatic piece movement
     private Timeline timeLine;
 
     private final BooleanProperty isPause = new SimpleBooleanProperty();
@@ -82,6 +109,9 @@ public class GuiController implements Initializable {
                 }
             }
         });
+        //hide replay button at the start
+        replayButton.setVisible(false);
+        //hide game over panel in the beginning
         gameOverPanel.setVisible(false);
 
         final Reflection reflection = new Reflection();
@@ -90,6 +120,7 @@ public class GuiController implements Initializable {
         reflection.setTopOffset(-12);
     }
 
+    //initializes game board and current brick display
     public void initGameView(int[][] boardMatrix, ViewData brick) {
         displayMatrix = new Rectangle[boardMatrix.length][boardMatrix[0].length];
         for (int i = 2; i < boardMatrix.length; i++) {
@@ -122,6 +153,7 @@ public class GuiController implements Initializable {
         timeLine.play();
     }
 
+    //returns a color based on integer value
     private Paint getFillColor(int i) {
         Paint returnPaint;
         switch (i) {
@@ -157,6 +189,7 @@ public class GuiController implements Initializable {
     }
 
 
+    //update the brick's position and color in the UI
     private void refreshBrick(ViewData brick) {
         if (isPause.getValue() == Boolean.FALSE) {
             brickPanel.setLayoutX(gamePanel.getLayoutX() + brick.getxPosition() * brickPanel.getVgap() + brick.getxPosition() * BRICK_SIZE);
@@ -169,6 +202,7 @@ public class GuiController implements Initializable {
         }
     }
 
+    //update the game board display
     public void refreshGameBackground(int[][] board) {
         for (int i = 2; i < board.length; i++) {
             for (int j = 0; j < board[i].length; j++) {
@@ -177,12 +211,14 @@ public class GuiController implements Initializable {
         }
     }
 
+    //set the colot and rounded corners of a rectangle
     private void setRectangleData(int color, Rectangle rectangle) {
         rectangle.setFill(getFillColor(color));
         rectangle.setArcHeight(9);
         rectangle.setArcWidth(9);
     }
 
+    //handles the moving brick down
     private void moveDown(MoveEvent event) {
         if (isPause.getValue() == Boolean.FALSE) {
             DownData downData = eventListener.onDownEvent(event);
@@ -196,30 +232,57 @@ public class GuiController implements Initializable {
         gamePanel.requestFocus();
     }
 
+    //sets event listener for game logic
     public void setEventListener(InputEventListener eventListener) {
         this.eventListener = eventListener;
     }
 
+    //i think this connects to the game score and then updates the score automatically in the ui
     public void bindScore(IntegerProperty integerProperty) {
+        if (integerProperty == null || scoreLabel == null){
+            return;
+        }
+        scoreLabel.textProperty().bind(integerProperty.asString());
     }
 
     public void gameOver() {
         timeLine.stop();
         gameOverPanel.setVisible(true);
         isGameOver.setValue(Boolean.TRUE);
+        replayButton.setVisible(true); //show replay button when game is over
+        replayButton.setDisable(false); //enable replay button
+        pauseButton.setDisable(true); //disable pause button
     }
 
+    //implement replay button later
     public void newGame(ActionEvent actionEvent) {
         timeLine.stop();
         gameOverPanel.setVisible(false);
-        eventListener.createNewGame();
+        replayButton.setVisible(false); //hide replay button when starting a new game
+        eventListener.createNewGame(); //reset game state
         gamePanel.requestFocus();
         timeLine.play();
         isPause.setValue(Boolean.FALSE);
         isGameOver.setValue(Boolean.FALSE);
+        pauseButton.setText("Pause");
+        pauseButton.setDisable(false); //enable pause button
     }
 
+    //implement the pause game feature later
     public void pauseGame(ActionEvent actionEvent) {
         gamePanel.requestFocus();
+        if(isGameOver.getValue()){
+            return; //do nothing when game is over
+        }
+        if(isPause.getValue()){
+            //resume
+            timeLine.play();
+            isPause.setValue(false);
+            pauseButton.setText("Pause");
+        } else{
+            timeLine.pause();
+            isPause.setValue(true);
+            pauseButton.setText("Resume");
+        }
     }
 }

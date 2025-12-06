@@ -8,71 +8,101 @@ import java.awt.*;
 
 public class SimpleBoard implements Board {
 
-    private final int width;
-    private final int height;
+    private final int width = Constants.BOARD_WIDTH;
+    private final int height = Constants.BOARD_HEIGHT;
     private final BrickGenerator brickGenerator;
     private final BrickRotator brickRotator;
-    private int[][] currentGameMatrix;
-    private Point currentOffset;
+    private int[][] boardMatrix;
+    private Point brickOffset;
     private final Score score;
 
-    public SimpleBoard(int width, int height) {
-        this.width = width;
-        this.height = height;
-        currentGameMatrix = new int[width][height];
+    /**
+     * Creates a new game board with the given width and height.
+     * Initializes the background matrix, brick generator, rotator, and score system.
+     */
+    public SimpleBoard() {
+        boardMatrix = new int[height][width];
         brickGenerator = new RandomBrickGenerator();
         brickRotator = new BrickRotator();
         score = new Score();
     }
 
-    @Override
-    public boolean moveBrickDown() {
-        int[][] currentMatrix = MatrixOperations.copy(currentGameMatrix);
-        Point p = new Point(currentOffset);
-        p.translate(0, 1);
-        boolean conflict = MatrixOperations.intersect(currentMatrix, brickRotator.getCurrentShape(), (int) p.getX(), (int) p.getY());
-        if (conflict) {
-            return false;
-        } else {
-            currentOffset = p;
-            return true;
-        }
+    /**
+     * Creates a new falling brick at the starting position.
+     * @return true if the brick immediately collides (meaning game over)
+     */
+    private boolean spawnBrick() {
+        Brick newBrick = brickGenerator.getBrick();
+        brickRotator.setBrick(newBrick);
+
+        // Use your new constant names
+        brickOffset = new Point(Constants.START_X, Constants.START_Y);
+
+        return MatrixOperations.intersect(
+                boardMatrix,
+                brickRotator.getCurrentShape(),
+                (int) brickOffset.getX(),
+                (int) brickOffset.getY()
+        );
     }
+    /**
+     * Attempts to move the active brick by a given horizontal/vertical offset.
+     * Performs collision detection before committing the move.
+     *
+     * @param dx the change in X position (e.g., -1 left, +1 right)
+     * @param dy the change in Y position (e.g., +1 down)
+     * @return true if the move is valid and applied; false if blocked
+     */
+    private boolean tryMove(int dx, int dy) {
+        int[][] currentMatrix = MatrixOperations.copy(boardMatrix);
+        Point p = new Point(brickOffset);
+        p.translate(dx, dy);
 
+        boolean conflict = MatrixOperations.intersect(
+                currentMatrix,
+                brickRotator.getCurrentShape(),
+                p.x,
+                p.y
+        );
+        if (conflict) return false;
 
-    @Override
-    public boolean moveBrickLeft() {
-        int[][] currentMatrix = MatrixOperations.copy(currentGameMatrix);
-        Point p = new Point(currentOffset);
-        p.translate(-1, 0);
-        boolean conflict = MatrixOperations.intersect(currentMatrix, brickRotator.getCurrentShape(), (int) p.getX(), (int) p.getY());
-        if (conflict) {
-            return false;
-        } else {
-            currentOffset = p;
-            return true;
-        }
+        brickOffset = p;
+        return true;
     }
-
+    /**
+     * Attempts to move the falling brick one cell downward.
+     *
+     * @return true if movement succeeds; false if blocked by collision
+     */
     @Override
-    public boolean moveBrickRight() {
-        int[][] currentMatrix = MatrixOperations.copy(currentGameMatrix);
-        Point p = new Point(currentOffset);
-        p.translate(1, 0);
-        boolean conflict = MatrixOperations.intersect(currentMatrix, brickRotator.getCurrentShape(), (int) p.getX(), (int) p.getY());
-        if (conflict) {
-            return false;
-        } else {
-            currentOffset = p;
-            return true;
-        }
-    }
+    public boolean moveBrickDown() { return tryMove(0, 1); }
 
+    /**
+     * Attempts to move the falling brick one cell to the left.
+     *
+     * @return true if movement succeeds; false if collision prevents movement
+     */
+    @Override
+    public boolean moveBrickLeft() { return tryMove(-1, 0); }
+
+    /**
+     * Attempts to move the falling brick one cell to the left.
+     *
+     * @return true if movement succeeds; false if collision prevents movement
+     */
+    @Override
+    public boolean moveBrickRight() { return tryMove(1, 0); }
+
+    /**
+     * Attempts to move the falling brick one cell to the right.
+     *
+     * @return true if movement succeeds; false if collision prevents movement
+     */
     @Override
     public boolean rotateLeftBrick() {
-        int[][] currentMatrix = MatrixOperations.copy(currentGameMatrix);
+        int[][] currentMatrix = MatrixOperations.copy(boardMatrix);
         NextShapeInfo nextShape = brickRotator.getNextShape();
-        boolean conflict = MatrixOperations.intersect(currentMatrix, nextShape.getShape(), (int) currentOffset.getX(), (int) currentOffset.getY());
+        boolean conflict = MatrixOperations.intersect(currentMatrix, nextShape.getShape(), (int) brickOffset.getX(), (int) brickOffset.getY());
         if (conflict) {
             return false;
         } else {
@@ -80,34 +110,47 @@ public class SimpleBoard implements Board {
             return true;
         }
     }
-
+    /**
+     * Public-facing method used by the game controller to spawn a new brick.
+     * Delegates creation to {@link #spawnBrick()}.
+     *
+     * @return true if spawning the brick results in an immediate collision
+     */
     @Override
     public boolean createNewBrick() {
-        Brick currentBrick = brickGenerator.getBrick();
-        brickRotator.setBrick(currentBrick);
-        currentOffset = new Point(4, 10);
-        return MatrixOperations.intersect(currentGameMatrix, brickRotator.getCurrentShape(), (int) currentOffset.getX(), (int) currentOffset.getY());
+        return spawnBrick();
     }
+
 
     @Override
     public int[][] getBoardMatrix() {
-        return currentGameMatrix;
+        return boardMatrix;
     }
 
     @Override
     public ViewData getViewData() {
-        return new ViewData(brickRotator.getCurrentShape(), (int) currentOffset.getX(), (int) currentOffset.getY(), brickGenerator.getNextBrick().getShapeMatrix().get(0));
+        return new ViewData(brickRotator.getCurrentShape(), (int) brickOffset.getX(), (int) brickOffset.getY(), brickGenerator.getNextBrick().getShapeMatrix().get(0));
     }
-
+    /**
+     * Locks the current falling brick permanently into the board's background
+     * matrix. After this operation, the brick becomes part of the static field.
+     */
     @Override
-    public void mergeBrickToBackground() {
-        currentGameMatrix = MatrixOperations.merge(currentGameMatrix, brickRotator.getCurrentShape(), (int) currentOffset.getX(), (int) currentOffset.getY());
+    public void lockBrickToBoard() {
+        boardMatrix = MatrixOperations.merge(boardMatrix, brickRotator.getCurrentShape(), (int) brickOffset.getX(), (int) brickOffset.getY());
     }
 
+    /**
+     * Checks the board for any fully filled rows and removes them.
+     * The board above any cleared rows is shifted downward.
+     *
+     * @return a ClearRow object containing the number of removed rows,
+     *         the updated matrix, and the score bonus earned.
+     */
     @Override
     public ClearRow clearRows() {
-        ClearRow clearRow = MatrixOperations.checkRemoving(currentGameMatrix);
-        currentGameMatrix = clearRow.getNewMatrix();
+        ClearRow clearRow = MatrixOperations.checkRemoving(boardMatrix);
+        boardMatrix = clearRow.getNewMatrix();
         return clearRow;
 
     }
@@ -117,10 +160,14 @@ public class SimpleBoard implements Board {
         return score;
     }
 
+    /**
+     * Resets the game state by clearing the board, resetting the score,
+     * and spawning a new brick at the top of the board.
+     */
 
     @Override
     public void newGame() {
-        currentGameMatrix = new int[width][height];
+        boardMatrix = new int[width][height];
         score.reset();
         createNewBrick();
     }

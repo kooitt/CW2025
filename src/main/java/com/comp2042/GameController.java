@@ -2,8 +2,7 @@ package com.comp2042;
 
 public class GameController implements InputEventListener {
 
-    private Board board = new SimpleBoard(25, 10);
-
+    private final Board board = new SimpleBoard(10, 25);
     private final GuiController viewGuiController;
 
     public GameController(GuiController c) {
@@ -11,30 +10,37 @@ public class GameController implements InputEventListener {
         board.createNewBrick();
         viewGuiController.setEventListener(this);
         viewGuiController.initGameView(board.getBoardMatrix(), board.getViewData());
+
+        //Bind current score + high score to sidebar labels
         viewGuiController.bindScore(board.getScore().scoreProperty());
+        viewGuiController.bindHighScore(board.getScore().highScoreProperty());
     }
 
     @Override
     public DownData onDownEvent(MoveEvent event) {
         boolean canMove = board.moveBrickDown();
         ClearRow clearRow = null;
+
         if (!canMove) {
             board.mergeBrickToBackground();
             clearRow = board.clearRows();
-            if (clearRow.getLinesRemoved() > 0) {
-                board.getScore().add(clearRow.getScoreBonus());
+
+            if (clearRow != null) {
+                int lines = clearRow.getLinesRemoved();
+                if (lines > 0) {
+                    board.getScore().add(clearRow.getScoreBonus());
+                    board.getScore().addLines(lines);
+                }
             }
+
             if (board.createNewBrick()) {
                 viewGuiController.gameOver();
             }
 
             viewGuiController.refreshGameBackground(board.getBoardMatrix());
-
-        } else {
-            if (event.getEventSource() == EventSource.USER) {
-                board.getScore().add(1);
-            }
         }
+
+        //normal soft drop doesn’t need the board in DownData
         return new DownData(clearRow, board.getViewData());
     }
 
@@ -56,6 +62,33 @@ public class GameController implements InputEventListener {
         return board.getViewData();
     }
 
+    @Override
+    public DownData onHardDrop(MoveEvent event) {
+        // Move down until blocked
+        while (board.moveBrickDown()) {
+            //just keep dropping
+        }
+
+        //Lock the piece
+        board.mergeBrickToBackground();
+        ClearRow clearRow = board.clearRows();
+
+        if (clearRow != null && clearRow.getLinesRemoved() > 0) {
+            board.getScore().add(clearRow.getScoreBonus());
+            board.getScore().addLines(clearRow.getLinesRemoved());
+        }
+
+        //Spawn new piece, check game over
+        if (board.createNewBrick()) {
+            viewGuiController.gameOver();
+        }
+
+        //Update background for locked piece
+        viewGuiController.refreshGameBackground(board.getBoardMatrix());
+
+        //For hard drop we also pass the board matrix (if GUI ever wants it)
+        return new DownData(clearRow, board.getViewData(), board.getBoardMatrix());
+    }
 
     @Override
     public void createNewGame() {

@@ -1,0 +1,310 @@
+package com.comp2042.ui;
+
+import com.comp2042.logic.GameController;
+import javafx.animation.RotateTransition;
+import javafx.animation.Timeline;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
+import javafx.util.Duration;
+
+import java.io.IOException;
+import java.net.URL;
+
+public class MainMenuController {
+
+    private Stage stage;
+
+    public static Scene activeGameScene;
+    public static GuiController activeGuiController;
+
+    @FXML
+    private Button resumeButton;
+
+    @FXML
+    private Button settingsButton;
+
+    @FXML
+    private Button leaderboardButton;
+
+    @FXML
+    private Button musicButton;
+
+    @FXML
+    private VBox creatorPanel;
+
+    @FXML
+    private StackPane rootPane;
+
+    @FXML
+    private HBox playSubmenu;
+
+    @FXML
+    private Button playButton;
+
+    @FXML
+    private VBox otherButtons;
+
+    @FXML
+    private Label titleLabel;
+
+    @FXML
+    private Button backButton;
+
+    private VBox leaderboardContainer;
+    private LeaderboardPanel leaderboardPanel;
+
+    public void setStage(Stage stage) {
+        this.stage = stage;
+    }
+
+    @FXML
+    private void initialize() {
+        updateResumeButtonVisibility();
+        AnimatedBackground animatedBackground = new AnimatedBackground(720, 680);
+        rootPane.getChildren().addFirst(animatedBackground);
+        
+        RotateTransition rotate = new RotateTransition(Duration.seconds(4), settingsButton);
+        rotate.setByAngle(360);
+        rotate.setCycleCount(Timeline.INDEFINITE);
+        rotate.play();
+
+        javafx.animation.ScaleTransition pulse = new javafx.animation.ScaleTransition(Duration.seconds(1), leaderboardButton);
+        pulse.setFromX(1.0);
+        pulse.setFromY(1.0);
+        pulse.setToX(1.15);
+        pulse.setToY(1.15);
+        pulse.setCycleCount(Timeline.INDEFINITE);
+        pulse.setAutoReverse(true);
+        pulse.play();
+
+        javafx.animation.ScaleTransition musicPulse = new javafx.animation.ScaleTransition(Duration.seconds(0.8), musicButton);
+        musicPulse.setFromX(1.0);
+        musicPulse.setFromY(1.0);
+        musicPulse.setToX(1.2);
+        musicPulse.setToY(1.2);
+        musicPulse.setCycleCount(Timeline.INDEFINITE);
+        musicPulse.setAutoReverse(true);
+        musicPulse.play();
+        
+        javafx.animation.FadeTransition musicFade = new javafx.animation.FadeTransition(Duration.seconds(0.8), musicButton);
+        musicFade.setFromValue(0.8);
+        musicFade.setToValue(1.0);
+        musicFade.setCycleCount(Timeline.INDEFINITE);
+        musicFade.setAutoReverse(true);
+        musicFade.play();
+
+        javafx.animation.TranslateTransition floatUp = new javafx.animation.TranslateTransition(Duration.seconds(2), creatorPanel);
+        floatUp.setByY(-10);
+        floatUp.setCycleCount(Timeline.INDEFINITE);
+        floatUp.setAutoReverse(true);
+        floatUp.play();
+
+        setupLeaderboardPanel();
+    }
+
+    private void setupLeaderboardPanel() {
+        leaderboardPanel = new LeaderboardPanel();
+        leaderboardContainer = new VBox(leaderboardPanel);
+        leaderboardContainer.setAlignment(javafx.geometry.Pos.CENTER);
+        leaderboardContainer.setVisible(false);
+        leaderboardPanel.getCloseButton().setOnAction(_ -> leaderboardContainer.setVisible(false));
+        leaderboardPanel.setOnClearCallback(() -> {
+            if (activeGuiController != null) {
+                activeGuiController.refreshHighScoreDisplay();
+            }
+        });
+        rootPane.getChildren().add(leaderboardContainer);
+    }
+
+    private void updateResumeButtonVisibility() {
+        boolean canResume = activeGuiController != null
+                && activeGuiController.isPaused()
+                && !activeGuiController.isGameOver();
+        resumeButton.setVisible(canResume);
+        resumeButton.setManaged(canResume);
+    }
+
+    @FXML
+    private void onPlayClicked() {
+        PlayerNameDialog nameDialog = new PlayerNameDialog(stage);
+        String playerName = nameDialog.getPlayerName();
+        boolean isGuest = nameDialog.isGuest();
+        
+        if (!isGuest && playerName == null) {
+            return;
+        }
+        
+        resetMainMenu();
+        
+        try {
+            URL location = getClass().getClassLoader().getResource("gameLayout.fxml");
+            FXMLLoader fxmlLoader = new FXMLLoader(location);
+            Parent root = fxmlLoader.load();
+            GuiController guiController = fxmlLoader.getController();
+            guiController.setStage(stage);
+            guiController.setPlayerName(playerName, isGuest);
+            guiController.setLevel(null);
+
+            Scene gameScene = new Scene(root, 720, 680);
+            activeGameScene = gameScene;
+            activeGuiController = guiController;
+
+            stage.setScene(gameScene);
+            new GameController(guiController);
+            
+            if (guiController.getCurrentLevel() == null && (guiController.getGameMode() == null || !guiController.getGameMode().equals("inverted"))) {
+                guiController.startCountdown();
+            } else {
+                guiController.startNewGame();
+            }
+        } catch (IOException ignored) {
+        }
+    }
+    
+    private void resetMainMenu() {
+        playSubmenu.setVisible(false);
+        playSubmenu.setManaged(false);
+        playButton.setVisible(true);
+        playButton.setManaged(true);
+        otherButtons.setVisible(true);
+        otherButtons.setManaged(true);
+        leaderboardButton.setVisible(true);
+        leaderboardButton.setManaged(true);
+        musicButton.setVisible(true);
+        musicButton.setManaged(true);
+        titleLabel.setVisible(true);
+        titleLabel.setManaged(true);
+        creatorPanel.setVisible(true);
+        creatorPanel.setManaged(true);
+        backButton.setVisible(false);
+        backButton.setManaged(false);
+    }
+
+    @FXML
+    private void onResumeClicked() {
+        if (activeGameScene != null && activeGuiController != null) {
+            stage.setScene(activeGameScene);
+            activeGuiController.requestFocus();
+        }
+    }
+
+    @FXML
+    private void onPlayMenuClicked() {
+        showPlayMenu();
+    }
+    
+    public void showPlayMenu() {
+        playButton.setVisible(false);
+        playButton.setManaged(false);
+        otherButtons.setVisible(false);
+        otherButtons.setManaged(false);
+        leaderboardButton.setVisible(false);
+        leaderboardButton.setManaged(false);
+        musicButton.setVisible(false);
+        musicButton.setManaged(false);
+        titleLabel.setVisible(false);
+        titleLabel.setManaged(false);
+        creatorPanel.setVisible(false);
+        creatorPanel.setManaged(false);
+        backButton.setVisible(true);
+        backButton.setManaged(true);
+        playSubmenu.setVisible(true);
+        playSubmenu.setManaged(true);
+    }
+
+    @FXML
+    private void onLevelsClicked() {
+        resetMainMenu();
+        try {
+            URL location = getClass().getClassLoader().getResource("levels.fxml");
+            FXMLLoader fxmlLoader = new FXMLLoader(location);
+            Parent root = fxmlLoader.load();
+            LevelsController levelsController = fxmlLoader.getController();
+            levelsController.setStage(stage);
+            Scene scene = new Scene(root, 720, 680);
+            stage.setScene(scene);
+        } catch (IOException ignored) {
+        }
+    }
+
+    @FXML
+    private void onGamemodesClicked() {
+        resetMainMenu();
+        try {
+            URL location = getClass().getClassLoader().getResource("gamemodes.fxml");
+            FXMLLoader fxmlLoader = new FXMLLoader(location);
+            Parent root = fxmlLoader.load();
+            GamemodesController gamemodesController = fxmlLoader.getController();
+            gamemodesController.setStage(stage);
+            Scene scene = new Scene(root, 720, 680);
+            stage.setScene(scene);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @FXML
+    private void onPlayMenuBackClicked() {
+        resetMainMenu();
+    }
+
+    @FXML
+    private void onHowToPlayClicked() {
+        loadScene("howToPlay.fxml");
+    }
+
+    @FXML
+    private void onSettingsClicked() {
+        loadScene("settings.fxml");
+    }
+
+    @FXML
+    private void onLeaderboardClicked() {
+        leaderboardPanel.refreshEntries();
+        leaderboardContainer.setVisible(true);
+    }
+
+    @FXML
+    private void onMusicClicked() {
+        MusicSelectionDialog musicDialog = new MusicSelectionDialog(stage);
+        musicDialog.show();
+    }
+
+    private void loadScene(String fxmlFile) {
+        try {
+            URL location = getClass().getClassLoader().getResource(fxmlFile);
+            FXMLLoader fxmlLoader = new FXMLLoader(location);
+            Parent root = fxmlLoader.load();
+            Object controller = fxmlLoader.getController();
+            if (controller instanceof HowToPlayController howToPlayController) {
+                howToPlayController.setStage(stage);
+            } else if (controller instanceof SettingsController settingsController) {
+                settingsController.setStage(stage);
+            } else if (controller instanceof GamemodesController gamemodesController) {
+                gamemodesController.setStage(stage);
+            }
+            Scene scene = new Scene(root, 720, 680);
+            stage.setScene(scene);
+        } catch (IOException ignored) {
+        }
+    }
+
+    @FXML
+    private void onQuitClicked() {
+        stage.close();
+    }
+
+    public static void clearActiveGame() {
+        activeGameScene = null;
+        activeGuiController = null;
+    }
+}
+

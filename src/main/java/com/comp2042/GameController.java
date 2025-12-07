@@ -12,6 +12,8 @@ public class GameController implements InputEventListener {
         viewGuiController.setEventListener(this);
         viewGuiController.initGameView(board.getBoardMatrix(), board.getViewData());
         viewGuiController.bindScore(board.getScore().scoreProperty());
+        viewGuiController.bindLines(board.getScore().linesProperty());
+        viewGuiController.bindLevel(board.getScore().levelProperty());
     }
 
     @Override
@@ -23,9 +25,12 @@ public class GameController implements InputEventListener {
             clearRow = board.clearRows();
             if (clearRow.getLinesRemoved() > 0) {
                 board.getScore().add(clearRow.getScoreBonus());
+                board.getScore().addLines(clearRow.getLinesRemoved());//Add the number of lines cleared in this round to the total lines cleared
+                int currentLevel = board.getScore().getLevel();//Update the automatic falling speed based on the current level
+                viewGuiController.controlSpeed(currentLevel);
             }
             if (board.createNewBrick()) {
-                viewGuiController.gameOver();
+                viewGuiController.gameOver(board.getScore().scoreProperty().get());
             }
 
             viewGuiController.refreshGameBackground(board.getBoardMatrix());
@@ -35,7 +40,8 @@ public class GameController implements InputEventListener {
                 board.getScore().add(1);
             }
         }
-        return new DownData(clearRow, board.getViewData());
+        boolean landed = !canMove;
+        return new DownData(clearRow, board.getViewData(),landed);
     }
 
     @Override
@@ -62,4 +68,12 @@ public class GameController implements InputEventListener {
         board.newGame();
         viewGuiController.refreshGameBackground(board.getBoardMatrix());
     }
+
+    //hold
+    @Override
+    public ViewData onHoldEvent(MoveEvent event) {
+        board.holdCurrentBrick();       //Check if hold has been used
+        return board.getViewData();
+    }
+
 }

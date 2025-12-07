@@ -2,6 +2,10 @@ package com.comp2042;
 
 public interface Board {
 
+    boolean holdCurrentBrick();
+
+    int[][] getHoldBrickShape();
+
     boolean moveBrickDown();
 
     boolean moveBrickLeft();
@@ -13,6 +17,10 @@ public interface Board {
     boolean createNewBrick();
 
     int[][] getBoardMatrix();
+
+    boolean holdCurrentBrick();//hold
+
+    int[][] getHoldBrickShape();//hold
 
     ViewData getViewData();
 

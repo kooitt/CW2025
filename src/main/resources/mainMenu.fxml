@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.image.Image?>
+<?import javafx.geometry.Insets?>
+<?import java.net.URL?>
+
+<StackPane fx:id="rootPane" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.comp2042.ui.MainMenuController">
+    <VBox alignment="CENTER" spacing="40" pickOnBounds="false">
+        <Label fx:id="titleLabel" text="TETRIS" styleClass="menu-title"/>
+        <VBox alignment="CENTER" spacing="15">
+            <Button fx:id="playButton" text="Play" styleClass="menu-button" onAction="#onPlayMenuClicked"/>
+            <HBox fx:id="playSubmenu" alignment="CENTER" spacing="30" visible="false" managed="false">
+                <VBox alignment="CENTER" spacing="15" styleClass="play-option-panel" onMouseClicked="#onPlayClicked">
+                    <Label text="FREE PLAY" styleClass="play-option-title"/>
+                    <Label text="Play without limits" styleClass="play-option-subtitle" wrapText="true"/>
+                </VBox>
+                <VBox alignment="CENTER" spacing="15" styleClass="play-option-panel" onMouseClicked="#onLevelsClicked">
+                    <Label text="LEVELS" styleClass="play-option-title"/>
+                    <Label text="Complete challenges" styleClass="play-option-subtitle" wrapText="true"/>
+                </VBox>
+                <VBox alignment="CENTER" spacing="15" styleClass="play-option-panel" onMouseClicked="#onGamemodesClicked" pickOnBounds="false">
+                    <VBox alignment="CENTER" spacing="5" pickOnBounds="false" mouseTransparent="true">
+                        <Label text="Game" styleClass="play-option-title" mouseTransparent="true"/>
+                        <Label text="Modes" styleClass="play-option-title" mouseTransparent="true"/>
+                    </VBox>
+                    <Label text="Try new modes" styleClass="play-option-subtitle" wrapText="true" mouseTransparent="true"/>
+                </VBox>
+            </HBox>
+            <VBox fx:id="otherButtons" alignment="CENTER" spacing="15">
+                <Button fx:id="resumeButton" text="Resume Game" styleClass="menu-button" onAction="#onResumeClicked"/>
+                <Button text="How To Play" styleClass="menu-button" onAction="#onHowToPlayClicked"/>
+                <Button text="Quit" styleClass="menu-button" onAction="#onQuitClicked"/>
+            </VBox>
+        </VBox>
+    </VBox>
+    <Pane pickOnBounds="false">
+        <StackPane fx:id="dialogueContainer" alignment="CENTER" layoutX="470" layoutY="280" visible="false" managed="false" style="-fx-background-color: transparent;">
+            <ImageView fx:id="dialogueImage" fitWidth="400" fitHeight="140" preserveRatio="true">
+                <image><Image url="@Dialogue.png"/></image>
+            </ImageView>
+            <VBox alignment="CENTER" spacing="10">
+                <Label fx:id="dialogueText" text="Long ago,in a room not far from here in moscow i created this game." 
+                       styleClass="dialogue-text-neon" wrapText="true" maxWidth="230" alignment="CENTER" textAlignment="CENTER" 
+                       style="-fx-background-color: transparent;"/>
+                <HBox fx:id="dialogueButtons" alignment="CENTER" spacing="15" visible="false" managed="false">
+                    <Button fx:id="acceptButton" text="Accept" styleClass="dialogue-button" onAction="#onAcceptClicked"/>
+                    <Button fx:id="ignoreButton" text="Ignore" styleClass="dialogue-button" onAction="#onIgnoreClicked"/>
+                </HBox>
+            </VBox>
+        </StackPane>
+        <VBox fx:id="creatorPanel" alignment="CENTER" spacing="5" layoutX="550" layoutY="400">
+            <ImageView fx:id="creatorImage" fitWidth="220" fitHeight="220" preserveRatio="true">
+                <image><Image url="@AlexeyPajitnov.png"/></image>
+            </ImageView>
+            <Label text="Alexey Pajitnov" styleClass="creator-name"/>
+        </VBox>
+        <Button fx:id="leaderboardButton" text="🏆" styleClass="trophy-icon" onAction="#onLeaderboardClicked" layoutX="15" layoutY="15"/>
+        <Button fx:id="settingsButton" text="⚙" styleClass="settings-icon" onAction="#onSettingsClicked" layoutX="15" layoutY="580"/>
+        <Button fx:id="musicButton" text="🎵" styleClass="music-icon" onAction="#onMusicClicked" layoutX="640" layoutY="15"/>
+        <Button fx:id="backButton" text="←" styleClass="back-icon" onAction="#onPlayMenuBackClicked" layoutX="15" layoutY="15" visible="false" managed="false"/>
+    </Pane>
+    <stylesheets>
+        <URL value="@window_style.css"/>
+    </stylesheets>
+</StackPane>
+

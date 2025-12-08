@@ -1,0 +1,9 @@
+com.comp2042
+com.comp2042.audio
+com.comp2042.game.events
+com.comp2042.game.models
+com.comp2042.logic.bricks
+com.comp2042.ui.controllers
+com.comp2042.ui.panels
+com.comp2042.ui.renderers
+com.comp2042.utils

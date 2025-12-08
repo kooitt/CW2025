@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw.cmd clean:*)",
+      "Bash(./mvnw.cmd compile:*)",
+      "Bash(mvn test:*)",
+      "Bash(./mvnw.cmd test:*)",
+      "Bash(timeout 60 ./mvnw.cmd test:*)",
+      "Bash(timeout 120 ./mvnw.cmd test:*)",
+      "Bash(./mvnw.cmd javadoc:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

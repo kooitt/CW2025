@@ -53,7 +53,16 @@ public class GuiController implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        Font.loadFont(getClass().getClassLoader().getResource("digital.ttf").toExternalForm(), 38);
+        // Load the digital font
+        try {
+            Font.loadFont(getClass().getClassLoader().getResource("digital.ttf").toExternalForm(), 38);
+        } catch (Exception e) {
+            System.out.println("Font load failed, using default.");
+        }
+
+        // --- AUDIO: Start the Theme Music ---
+        SoundManager.playTheme();
+
         gamePanel.setFocusTraversable(true);
         gamePanel.requestFocus();
         gamePanel.setOnKeyPressed(new EventHandler<KeyEvent>() {
@@ -207,6 +216,10 @@ public class GuiController implements Initializable {
         timeLine.stop();
         gameOverPanel.setVisible(true);
         isGameOver.setValue(Boolean.TRUE);
+
+        // --- AUDIO: Stop music and play failure sound ---
+        SoundManager.stopTheme();
+        SoundManager.playGameOverSound();
     }
 
     public void newGame(ActionEvent actionEvent) {
@@ -214,6 +227,10 @@ public class GuiController implements Initializable {
         gameOverPanel.setVisible(false);
         eventListener.createNewGame();
         gamePanel.requestFocus();
+
+        // --- AUDIO: Restart music ---
+        SoundManager.playTheme();
+
         timeLine.play();
         isPause.setValue(Boolean.FALSE);
         isGameOver.setValue(Boolean.FALSE);

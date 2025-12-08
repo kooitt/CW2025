@@ -21,9 +21,14 @@ public class GameController implements InputEventListener {
         if (!canMove) {
             board.mergeBrickToBackground();
             clearRow = board.clearRows();
+
+            // --- AUDIO & SCORING ---
             if (clearRow.getLinesRemoved() > 0) {
                 board.getScore().add(clearRow.getScoreBonus());
+                // Play sound effect when lines are cleared
+                SoundManager.playClearSound();
             }
+
             if (board.createNewBrick()) {
                 viewGuiController.gameOver();
             }

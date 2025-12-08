@@ -2,10 +2,10 @@
     -fx-font-family: "Segoe UI", Helvetica, Arial;
 }
 
-.root-panel {
-    /* Dark background with a subtle grid pattern */
-    -fx-background-color: #1a1a1a;
-    -fx-background-image: repeating-linear-gradient(45deg, transparent, transparent 19px, rgba(255,255,255,0.03) 20px);
+.root {
+    /* Safe dark gradient (Top-Left to Bottom-Right) */
+    -fx-background-color: linear-gradient(to bottom right, #1a1a1a, #050505);
+    -fx-font-family: "Segoe UI", Helvetica, Arial;
 }
 
 .title-text {

@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
+
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.text.Text?>
-<StackPane xmlns="http://javafx.com/javafx" fx:controller="com.comp2042.DifficultyController" styleClass="root-panel">
+
+<StackPane xmlns="http://javafx.com/javafx"
+           xmlns:fx="http://javafx.com/fxml"
+           fx:controller="com.comp2042.DifficultyController"
+           styleClass="root-panel">
+
     <Text text="DIFFICULTY SELECT (Coming Soon)" styleClass="title-text" style="-fx-font-size: 30px;"/>
 </StackPane>

@@ -92,7 +92,3 @@ Some key classes to explore:
 4. **BrickRotator** - Handles brick rotation mechanics
 5. **MatrixOperations** - Matrix manipulation for game board
 6. **GameSpeedCalculator** - Calculates game speed based on level
-
----
-
-For questions or issues with the codebase, refer to the project documentation or contact the development team.

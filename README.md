@@ -49,8 +49,11 @@ A modern implementation of the classic Tetris game built with JavaFX inspired by
 - **Custom Styling** - Polished visual theme
 
 ## Screenshots
+<img width="792" height="594" alt="image" src="https://github.com/user-attachments/assets/c3859865-db22-464f-967a-8e80e86576de" />
+<img width="793" height="593" alt="image" src="https://github.com/user-attachments/assets/3489d1e8-a2d6-4daa-98a6-a2ccc4d88785" />
+<img width="793" height="595" alt="image" src="https://github.com/user-attachments/assets/23663551-4919-46e1-a60b-2557e4d714bf" />
 
-*Game screenshots would go here*
+
 
 ## Getting Started
 

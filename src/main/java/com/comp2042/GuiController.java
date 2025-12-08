@@ -12,18 +12,20 @@ import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Group;
 import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.effect.Reflection;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.Pane; // Correct Import
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.RowConstraints;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.Paint;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
+import javafx.stage.Stage;
 import javafx.util.Duration;
 import java.net.URL;
 import java.util.ResourceBundle;
@@ -33,7 +35,7 @@ public class GuiController implements Initializable {
     private static final int BRICK_SIZE = 20;
 
     @FXML private GridPane gamePanel;
-    @FXML private Pane brickPanel; // This is a Pane now
+    @FXML private Pane brickPanel;
     @FXML private Group groupNotification;
     @FXML private GameOverPanel gameOverPanel;
     @FXML private Label scoreLabel;
@@ -55,13 +57,17 @@ public class GuiController implements Initializable {
         gamePanel.setFocusTraversable(true);
         gamePanel.requestFocus();
 
+        // --- NEW: Handle Game Over Buttons ---
+        gameOverPanel.setOnPlayAgain(() -> newGame(null));
+        gameOverPanel.setOnQuit(() -> quitToMenu());
+        // -------------------------------------
+
         gamePanel.setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.ESCAPE || event.getCode() == KeyCode.P) {
                 togglePause();
                 event.consume();
                 return;
             }
-
             if (isPause.get() || isGameOver.get()) return;
 
             if (event.getCode() == KeyCode.LEFT || event.getCode() == KeyCode.A) {
@@ -81,6 +87,22 @@ public class GuiController implements Initializable {
         gameOverPanel.setVisible(false);
     }
 
+    // Helper to return to menu (Used by Game Over screen)
+    private void quitToMenu() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/mainMenu.fxml"));
+            Parent root = loader.load();
+            Stage stage = (Stage) gamePanel.getScene().getWindow();
+            Scene scene = new Scene(root, 800, 600);
+            scene.getStylesheets().add(getClass().getResource("/window_style.css").toExternalForm());
+            stage.setScene(scene);
+            stage.show();
+            SoundManager.stopTheme(); // Stop game music
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
     public void initGameView(int[][] boardMatrix, ViewData brick, GameDifficulty difficulty) {
         // 1. Setup Background Grid (This is still a GridPane)
         displayMatrix = new Rectangle[boardMatrix.length][boardMatrix[0].length];
@@ -92,10 +114,6 @@ public class GuiController implements Initializable {
                 gamePanel.add(rectangle, j, i - 2);
             }
         }
-
-        // --- DELETED THE INVALID LINES HERE ---
-        // We do NOT set column constraints on 'brickPanel' because it is a Pane.
-        // It is now a free-form canvas for absolute positioning.
 
         // 2. Draw initial brick
         refreshBrick(brick);

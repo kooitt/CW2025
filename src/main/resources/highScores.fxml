@@ -5,7 +5,6 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Text?>
-<?import java.net.URL?>
 
 <StackPane xmlns="http://javafx.com/javafx"
            xmlns:fx="http://javafx.com/fxml"
@@ -21,8 +20,4 @@
 
         <Button text="BACK" onAction="#backToMenu" styleClass="neon-button, red-neon" prefWidth="250"/>
     </VBox>
-
-    <stylesheets>
-        <URL value="@window_style.css"/>
-    </stylesheets>
 </StackPane>

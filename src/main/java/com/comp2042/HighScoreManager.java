@@ -17,6 +17,7 @@ public class HighScoreManager {
     public void addScore(int score) {
         scores.add(score);
         scores.sort(Collections.reverseOrder());
+        // Keep top 10 only
         if (scores.size() > 10) {
             scores = new ArrayList<>(scores.subList(0, 10));
         }
@@ -31,7 +32,7 @@ public class HighScoreManager {
         try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(FILE_NAME))) {
             oos.writeObject(scores);
         } catch (IOException e) {
-            System.err.println("Error saving scores: " + e.getMessage());
+            System.err.println("Could not save high scores: " + e.getMessage());
         }
     }
 
@@ -43,7 +44,7 @@ public class HighScoreManager {
         try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(file))) {
             scores = (List<Integer>) ois.readObject();
         } catch (IOException | ClassNotFoundException e) {
-            scores = new ArrayList<>();
+            System.err.println("Could not load high scores: " + e.getMessage());
         }
     }
 }

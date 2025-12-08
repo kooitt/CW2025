@@ -243,11 +243,16 @@ public class GuiController implements Initializable {
         SoundManager.stopTheme();
         SoundManager.playGameOverSound();
 
-        // Save score logic will go here in next commit
+        // --- SAVE SCORE (Uncommented) ---
         try {
             int score = Integer.parseInt(scoreLabel.getText());
-            if (score > 0) new HighScoreManager().addScore(score);
-        } catch (Exception e) { /* ignore */ }
+            if (score > 0) {
+                new HighScoreManager().addScore(score);
+                System.out.println("Score saved: " + score);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     public void newGame(ActionEvent actionEvent) {

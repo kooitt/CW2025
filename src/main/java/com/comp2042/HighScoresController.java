@@ -10,13 +10,12 @@ import javafx.stage.Stage;
 import java.io.IOException;
 import java.util.List;
 
-public class HighScoreController {
+public class HighScoresController {
 
     @FXML private VBox scoreContainer;
     private Scene returnScene;
 
     public void initialize() {
-        // Load scores from file
         HighScoreManager manager = new HighScoreManager();
         List<Integer> scores = manager.getScores();
 
@@ -30,6 +29,7 @@ public class HighScoreController {
             for (int i = 0; i < scores.size(); i++) {
                 String text = (i + 1) + ". " + scores.get(i);
                 Label label = new Label(text);
+                // Use bright color for visibility
                 label.setStyle("-fx-text-fill: #00ff9d; -fx-font-size: 24px; -fx-font-family: 'Segoe UI'; -fx-font-weight: bold;");
                 scoreContainer.getChildren().add(label);
             }
@@ -47,12 +47,15 @@ public class HighScoreController {
             stage.setScene(returnScene);
             stage.show();
         } else {
-            // Fallback to Main Menu if no return scene set
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/mainMenu.fxml"));
                 Parent root = loader.load();
                 Stage stage = (Stage) scoreContainer.getScene().getWindow();
-                stage.getScene().setRoot(root);
+                Scene scene = new Scene(root, 800, 600);
+                // Ensure CSS is loaded
+                scene.getStylesheets().add(getClass().getResource("/window_style.css").toExternalForm());
+                stage.setScene(scene);
+                stage.show();
             } catch (IOException ignored) {}
         }
     }

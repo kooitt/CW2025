@@ -372,18 +372,6 @@ Recent improvements:
 
 This project is licensed under the MIT License - see the LICENSE file for details.
 
-## Acknowledgments
-
-- Classic Tetris gameplay mechanics
-- JavaFX community for excellent documentation
-- JUnit team for robust testing framework
-
-## Contact
-
-For questions, issues, or suggestions:
-- Create an issue in the repository
-- Submit a pull request with improvements
-
 ---
 
 **Developed as part of COMP2042 Coursework 2025**

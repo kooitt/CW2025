@@ -3,14 +3,17 @@ package com.comp2042;
 public class GameController implements InputEventListener {
 
     private Board board = new SimpleBoard(25, 10);
-
     private final GuiController viewGuiController;
 
-    public GameController(GuiController c) {
+    // --- UPDATED CONSTRUCTOR ---
+    public GameController(GuiController c, GameDifficulty difficulty) {
         viewGuiController = c;
         board.createNewBrick();
         viewGuiController.setEventListener(this);
-        viewGuiController.initGameView(board.getBoardMatrix(), board.getViewData());
+
+        // Pass difficulty to the view
+        viewGuiController.initGameView(board.getBoardMatrix(), board.getViewData(), difficulty);
+
         viewGuiController.bindScore(board.getScore().scoreProperty());
     }
 
@@ -22,13 +25,11 @@ public class GameController implements InputEventListener {
             board.mergeBrickToBackground();
             clearRow = board.clearRows();
 
-            // --- AUDIO & SCORING ---
+            // --- AUDIO LOGIC PRESERVED ---
             if (clearRow.getLinesRemoved() > 0) {
                 board.getScore().add(clearRow.getScoreBonus());
-                // Play sound effect when lines are cleared
                 SoundManager.playClearSound();
             }
-
             if (board.createNewBrick()) {
                 viewGuiController.gameOver();
             }

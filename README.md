@@ -6,7 +6,57 @@ A modern implementation of the classic Tetris game built with JavaFX, inspired b
 
 Repository: [https://github.com/DhirenGitHub/CW2025](https://github.com/DhirenGitHub/CW2025)
 
+<<<<<<< HEAD
 ## Compilation Instructions
+=======
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Getting Started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Installation](#installation)
+  - [Running the Game](#running-the-game)
+- [How to Play](#how-to-play)
+- [Project Structure](#project-structure)
+- [Architecture](#architecture)
+- [Testing](#testing)
+- [Documentation](#documentation)
+- [Build and Deployment](#build-and-deployment)
+- [Technologies Used](#technologies-used)
+- [Contributing](#contributing)
+- [License](#license)
+
+## Features
+
+### Gameplay
+- **Classic Tetris Mechanics** - All 7 standard Tetromino pieces (I, O, T, S, Z, J, L)
+- **Smooth Animations** - Polished animations for piece movement and row clearing
+- **Ghost Piece** - Preview where your piece will land
+- **Hard Drop** - Instantly drop pieces to the bottom
+- **Soft Drop** - Accelerated downward movement
+- **Level Progression** - Increasing difficulty as you clear more lines
+- **Score System** - Points for line clears with bonuses for multiple lines
+- **Next Piece Preview** - See upcoming Tetromino
+
+### Audio
+- **Background Music** - Immersive gameplay soundtrack
+- **Sound Effects** - Audio feedback for actions and events
+- **Audio Manager** - Smooth playback and volume control
+
+### User Interface
+- **Modern Design** - Clean and intuitive interface
+- **Responsive Controls** - Smooth keyboard input handling
+- **Visual Feedback** - Clear indication of game state
+- **Custom Styling** - Polished visual theme
+
+## Screenshots
+<img width="792" height="594" alt="image" src="https://github.com/user-attachments/assets/c3859865-db22-464f-967a-8e80e86576de" />
+<img width="793" height="593" alt="image" src="https://github.com/user-attachments/assets/3489d1e8-a2d6-4daa-98a6-a2ccc4d88785" />
+<img width="793" height="595" alt="image" src="https://github.com/user-attachments/assets/23663551-4919-46e1-a60b-2557e4d714bf" />
+
+
+
+## Getting Started
+>>>>>>> e4ab394b139f0be396cfdd77e4f254f53809c2e7
 
 ### Prerequisites
 

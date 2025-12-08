@@ -8,19 +8,25 @@ import java.util.stream.Collectors;
 
 public class MatrixOperations {
 
-
-    //We don't want to instantiate this utility class
-    private MatrixOperations(){
-
-    }
+    private MatrixOperations() {}
 
     public static boolean intersect(final int[][] matrix, final int[][] brick, int x, int y) {
         for (int i = 0; i < brick.length; i++) {
             for (int j = 0; j < brick[i].length; j++) {
-                int targetX = x + i;
-                int targetY = y + j;
-                if (brick[j][i] != 0 && (checkOutOfBound(matrix, targetX, targetY) || matrix[targetY][targetX] != 0)) {
-                    return true;
+                // FIXED: X is Column (j), Y is Row (i)
+                int targetX = x + j;
+                int targetY = y + i;
+
+                if (brick[i][j] != 0) {
+                    // Allow spawning above board (negative Y)
+                    if (targetY < 0) {
+                        if (targetX < 0 || targetX >= matrix[0].length) return true; // Wall collision
+                        continue;
+                    }
+
+                    if (checkOutOfBound(matrix, targetX, targetY) || matrix[targetY][targetX] != 0) {
+                        return true;
+                    }
                 }
             }
         }
@@ -28,11 +34,7 @@ public class MatrixOperations {
     }
 
     private static boolean checkOutOfBound(int[][] matrix, int targetX, int targetY) {
-        boolean returnValue = true;
-        if (targetX >= 0 && targetY < matrix.length && targetX < matrix[targetY].length) {
-            returnValue = false;
-        }
-        return returnValue;
+        return targetX < 0 || targetY < 0 || targetY >= matrix.length || targetX >= matrix[0].length;
     }
 
     public static int[][] copy(int[][] original) {
@@ -50,10 +52,13 @@ public class MatrixOperations {
         int[][] copy = copy(filledFields);
         for (int i = 0; i < brick.length; i++) {
             for (int j = 0; j < brick[i].length; j++) {
-                int targetX = x + i;
-                int targetY = y + j;
-                if (brick[j][i] != 0) {
-                    copy[targetY][targetX] = brick[j][i];
+                int targetX = x + j; // Fixed
+                int targetY = y + i; // Fixed
+
+                if (brick[i][j] != 0) {
+                    if (targetY >= 0 && targetY < copy.length && targetX >= 0 && targetX < copy[0].length) {
+                        copy[targetY][targetX] = brick[i][j];
+                    }
                 }
             }
         }
@@ -95,5 +100,4 @@ public class MatrixOperations {
     public static List<int[][]> deepCopyList(List<int[][]> list){
         return list.stream().map(MatrixOperations::copy).collect(Collectors.toList());
     }
-
 }

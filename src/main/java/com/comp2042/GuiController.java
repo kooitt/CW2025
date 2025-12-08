@@ -8,18 +8,23 @@ import javafx.beans.property.SimpleBooleanProperty;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Group;
+import javafx.scene.Parent;
+import javafx.scene.control.Label;
 import javafx.scene.effect.Reflection;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Pane; // Correct Import
+import javafx.scene.layout.RowConstraints;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.Paint;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
 import javafx.util.Duration;
-
 import java.net.URL;
 import java.util.ResourceBundle;
 
@@ -27,79 +32,57 @@ public class GuiController implements Initializable {
 
     private static final int BRICK_SIZE = 20;
 
-    @FXML
-    private GridPane gamePanel;
-
-    @FXML
-    private Group groupNotification;
-
-    @FXML
-    private GridPane brickPanel;
-
-    @FXML
-    private GameOverPanel gameOverPanel;
+    @FXML private GridPane gamePanel;
+    @FXML private Pane brickPanel; // This is a Pane now
+    @FXML private Group groupNotification;
+    @FXML private GameOverPanel gameOverPanel;
+    @FXML private Label scoreLabel;
+    @FXML private GridPane nextShapePanel;
 
     private Rectangle[][] displayMatrix;
-
     private InputEventListener eventListener;
-
-    private Rectangle[][] rectangles;
-
     private Timeline timeLine;
-
     private final BooleanProperty isPause = new SimpleBooleanProperty();
-
     private final BooleanProperty isGameOver = new SimpleBooleanProperty();
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         try {
             Font.loadFont(getClass().getClassLoader().getResource("digital.ttf").toExternalForm(), 38);
-        } catch (Exception e) {
-            System.out.println("Font loading failed");
-        }
+        } catch (Exception ignored) {}
 
-        // --- AUDIO PRESERVED ---
         SoundManager.playTheme();
-
         gamePanel.setFocusTraversable(true);
         gamePanel.requestFocus();
-        gamePanel.setOnKeyPressed(new EventHandler<KeyEvent>() {
-            @Override
-            public void handle(KeyEvent keyEvent) {
-                if (isPause.getValue() == Boolean.FALSE && isGameOver.getValue() == Boolean.FALSE) {
-                    if (keyEvent.getCode() == KeyCode.LEFT || keyEvent.getCode() == KeyCode.A) {
-                        refreshBrick(eventListener.onLeftEvent(new MoveEvent(EventType.LEFT, EventSource.USER)));
-                        keyEvent.consume();
-                    }
-                    if (keyEvent.getCode() == KeyCode.RIGHT || keyEvent.getCode() == KeyCode.D) {
-                        refreshBrick(eventListener.onRightEvent(new MoveEvent(EventType.RIGHT, EventSource.USER)));
-                        keyEvent.consume();
-                    }
-                    if (keyEvent.getCode() == KeyCode.UP || keyEvent.getCode() == KeyCode.W) {
-                        refreshBrick(eventListener.onRotateEvent(new MoveEvent(EventType.ROTATE, EventSource.USER)));
-                        keyEvent.consume();
-                    }
-                    if (keyEvent.getCode() == KeyCode.DOWN || keyEvent.getCode() == KeyCode.S) {
-                        moveDown(new MoveEvent(EventType.DOWN, EventSource.USER));
-                        keyEvent.consume();
-                    }
-                }
-                if (keyEvent.getCode() == KeyCode.N) {
-                    newGame(null);
-                }
-            }
-        });
-        gameOverPanel.setVisible(false);
 
-        final Reflection reflection = new Reflection();
-        reflection.setFraction(0.8);
-        reflection.setTopOpacity(0.9);
-        reflection.setTopOffset(-12);
+        gamePanel.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ESCAPE || event.getCode() == KeyCode.P) {
+                togglePause();
+                event.consume();
+                return;
+            }
+
+            if (isPause.get() || isGameOver.get()) return;
+
+            if (event.getCode() == KeyCode.LEFT || event.getCode() == KeyCode.A) {
+                refreshBrick(eventListener.onLeftEvent(new MoveEvent(EventType.LEFT, EventSource.USER)));
+            } else if (event.getCode() == KeyCode.RIGHT || event.getCode() == KeyCode.D) {
+                refreshBrick(eventListener.onRightEvent(new MoveEvent(EventType.RIGHT, EventSource.USER)));
+            } else if (event.getCode() == KeyCode.UP || event.getCode() == KeyCode.W) {
+                refreshBrick(eventListener.onRotateEvent(new MoveEvent(EventType.ROTATE, EventSource.USER)));
+            } else if (event.getCode() == KeyCode.DOWN || event.getCode() == KeyCode.S) {
+                moveDown(new MoveEvent(EventType.DOWN, EventSource.USER));
+            } else if (event.getCode() == KeyCode.N) {
+                newGame(null);
+            }
+            event.consume();
+        });
+
+        gameOverPanel.setVisible(false);
     }
 
-    // --- UPDATED METHOD SIGNATURE AND TIMELINE ---
     public void initGameView(int[][] boardMatrix, ViewData brick, GameDifficulty difficulty) {
+        // 1. Setup Background Grid (This is still a GridPane)
         displayMatrix = new Rectangle[boardMatrix.length][boardMatrix[0].length];
         for (int i = 2; i < boardMatrix.length; i++) {
             for (int j = 0; j < boardMatrix[i].length; j++) {
@@ -110,50 +93,49 @@ public class GuiController implements Initializable {
             }
         }
 
-        rectangles = new Rectangle[brick.getBrickData().length][brick.getBrickData()[0].length];
-        for (int i = 0; i < brick.getBrickData().length; i++) {
-            for (int j = 0; j < brick.getBrickData()[i].length; j++) {
-                Rectangle rectangle = new Rectangle(BRICK_SIZE, BRICK_SIZE);
-                rectangle.setFill(getFillColor(brick.getBrickData()[i][j]));
-                rectangles[i][j] = rectangle;
-                brickPanel.add(rectangle, j, i);
-            }
-        }
-        brickPanel.setLayoutX(gamePanel.getLayoutX() + brick.getxPosition() * brickPanel.getVgap() + brick.getxPosition() * BRICK_SIZE);
-        brickPanel.setLayoutY(-42 + gamePanel.getLayoutY() + brick.getyPosition() * brickPanel.getHgap() + brick.getyPosition() * BRICK_SIZE);
+        // --- DELETED THE INVALID LINES HERE ---
+        // We do NOT set column constraints on 'brickPanel' because it is a Pane.
+        // It is now a free-form canvas for absolute positioning.
 
-        // --- USE DIFFICULTY SPEED HERE ---
+        // 2. Draw initial brick
+        refreshBrick(brick);
+
+        // 3. Start Timer
         timeLine = new Timeline(new KeyFrame(
                 Duration.millis(difficulty.getDropDelayMillis()),
                 ae -> moveDown(new MoveEvent(EventType.DOWN, EventSource.THREAD))
         ));
         timeLine.setCycleCount(Timeline.INDEFINITE);
         timeLine.play();
+
+        showNextShape(brick.getNextBrickData());
     }
 
-    private Paint getFillColor(int i) {
-        Paint returnPaint;
-        switch (i) {
-            case 0: returnPaint = Color.TRANSPARENT; break;
-            case 1: returnPaint = Color.AQUA; break;
-            case 2: returnPaint = Color.BLUEVIOLET; break;
-            case 3: returnPaint = Color.DARKGREEN; break;
-            case 4: returnPaint = Color.YELLOW; break;
-            case 5: returnPaint = Color.RED; break;
-            case 6: returnPaint = Color.BEIGE; break;
-            case 7: returnPaint = Color.BURLYWOOD; break;
-            default: returnPaint = Color.WHITE; break;
-        }
-        return returnPaint;
-    }
-
+    // --- ABSOLUTE POSITIONING METHOD ---
     private void refreshBrick(ViewData brick) {
-        if (isPause.getValue() == Boolean.FALSE) {
-            brickPanel.setLayoutX(gamePanel.getLayoutX() + brick.getxPosition() * brickPanel.getVgap() + brick.getxPosition() * BRICK_SIZE);
-            brickPanel.setLayoutY(-42 + gamePanel.getLayoutY() + brick.getyPosition() * brickPanel.getHgap() + brick.getyPosition() * BRICK_SIZE);
-            for (int i = 0; i < brick.getBrickData().length; i++) {
-                for (int j = 0; j < brick.getBrickData()[i].length; j++) {
-                    setRectangleData(brick.getBrickData()[i][j], rectangles[i][j]);
+        if (!isPause.get()) {
+            brickPanel.getChildren().clear();
+
+            int[][] shape = brick.getBrickData();
+            for (int i = 0; i < shape.length; i++) {
+                for (int j = 0; j < shape[i].length; j++) {
+                    if (shape[i][j] != 0) {
+                        // Calculate grid coordinates
+                        int targetCol = brick.getxPosition() + j;
+                        int targetRow = brick.getyPosition() + i - 2; // -2 for hidden rows
+
+                        if (targetRow >= 0) {
+                            Rectangle rect = new Rectangle(BRICK_SIZE, BRICK_SIZE);
+                            rect.setFill(getFillColor(shape[i][j]));
+
+                            // MANUAL MATH: Convert Grid Coord to Pixels
+                            // (BRICK_SIZE + 1) matches the 1px gap in the background grid
+                            rect.setX(targetCol * (BRICK_SIZE + 1));
+                            rect.setY(targetRow * (BRICK_SIZE + 1));
+
+                            brickPanel.getChildren().add(rect);
+                        }
+                    }
                 }
             }
         }
@@ -173,8 +155,22 @@ public class GuiController implements Initializable {
         rectangle.setArcWidth(9);
     }
 
+    private Paint getFillColor(int i) {
+        switch (i) {
+            case 0: return Color.TRANSPARENT;
+            case 1: return Color.AQUA;
+            case 2: return Color.BLUEVIOLET;
+            case 3: return Color.DARKGREEN;
+            case 4: return Color.YELLOW;
+            case 5: return Color.RED;
+            case 6: return Color.BEIGE;
+            case 7: return Color.BURLYWOOD;
+            default: return Color.WHITE;
+        }
+    }
+
     private void moveDown(MoveEvent event) {
-        if (isPause.getValue() == Boolean.FALSE) {
+        if (!isPause.get()) {
             DownData downData = eventListener.onDownEvent(event);
             if (downData.getClearRow() != null && downData.getClearRow().getLinesRemoved() > 0) {
                 NotificationPanel notificationPanel = new NotificationPanel("+" + downData.getClearRow().getScoreBonus());
@@ -182,15 +178,62 @@ public class GuiController implements Initializable {
                 notificationPanel.showScore(groupNotification.getChildren());
             }
             refreshBrick(downData.getViewData());
+            showNextShape(downData.getViewData().getNextBrickData());
         }
         gamePanel.requestFocus();
     }
 
-    public void setEventListener(InputEventListener eventListener) {
-        this.eventListener = eventListener;
+    public void togglePause() {
+        if (isGameOver.get()) return;
+        boolean newState = !isPause.get();
+        isPause.set(newState);
+
+        if (newState) {
+            timeLine.pause();
+            SoundManager.stopTheme();
+            showPauseMenu();
+        } else {
+            timeLine.play();
+            SoundManager.playTheme();
+        }
     }
 
-    public void bindScore(IntegerProperty integerProperty) {
+    private void showPauseMenu() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/pauseMenu.fxml"));
+            Parent pauseRoot = loader.load();
+            PauseMenuController controller = loader.getController();
+            controller.setGuiController(this);
+            groupNotification.getChildren().add(pauseRoot);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void resumeGame() {
+        groupNotification.getChildren().removeIf(node -> node.getId() != null && node.getId().equals("rootPane"));
+        togglePause();
+    }
+
+    public void showNextShape(int[][] nextShape) {
+        nextShapePanel.getChildren().clear();
+        for (int i = 0; i < nextShape.length; i++) {
+            for (int j = 0; j < nextShape[i].length; j++) {
+                if (nextShape[i][j] != 0) {
+                    Rectangle rect = new Rectangle(15, 15);
+                    rect.setFill(getFillColor(nextShape[i][j]));
+                    nextShapePanel.add(rect, j, i);
+                }
+            }
+        }
+    }
+
+    public void bindScore(IntegerProperty scoreProperty) {
+        if (scoreLabel != null) scoreLabel.textProperty().bind(scoreProperty.asString());
+    }
+
+    public void setEventListener(InputEventListener eventListener) {
+        this.eventListener = eventListener;
     }
 
     public void gameOver() {
@@ -199,6 +242,12 @@ public class GuiController implements Initializable {
         isGameOver.setValue(Boolean.TRUE);
         SoundManager.stopTheme();
         SoundManager.playGameOverSound();
+
+        // Save score logic will go here in next commit
+        try {
+            int score = Integer.parseInt(scoreLabel.getText());
+            if (score > 0) new HighScoreManager().addScore(score);
+        } catch (Exception e) { /* ignore */ }
     }
 
     public void newGame(ActionEvent actionEvent) {
@@ -210,9 +259,5 @@ public class GuiController implements Initializable {
         timeLine.play();
         isPause.setValue(Boolean.FALSE);
         isGameOver.setValue(Boolean.FALSE);
-    }
-
-    public void pauseGame(ActionEvent actionEvent) {
-        gamePanel.requestFocus();
     }
 }

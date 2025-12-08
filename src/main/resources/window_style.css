@@ -1,8 +1,4 @@
 .root {
-    -fx-font-family: "Segoe UI", Helvetica, Arial;
-}
-
-.root {
     /* Safe dark gradient (Top-Left to Bottom-Right) */
     -fx-background-color: linear-gradient(to bottom right, #1a1a1a, #050505);
     -fx-font-family: "Segoe UI", Helvetica, Arial;
@@ -46,3 +42,19 @@
 .blue-neon { -fx-border-color: #00e5ff; -fx-text-fill: #00e5ff; -fx-effect: dropshadow(gaussian, #00e5ff, 10, 0.3, 0, 0); }
 .purple-neon { -fx-border-color: #d600ff; -fx-text-fill: #d600ff; -fx-effect: dropshadow(gaussian, #d600ff, 10, 0.3, 0, 0); }
 .red-neon { -fx-border-color: #ff3366; -fx-text-fill: #ff3366; -fx-effect: dropshadow(gaussian, #ff3366, 10, 0.3, 0, 0); }
+
+/* Game Over Style */
+.gameOverStyle {
+    -fx-font-family: "Segoe UI", Helvetica, Arial;
+    -fx-font-size: 50px;
+    -fx-font-weight: 900;
+    -fx-text-fill: #ff0033;
+    -fx-effect: dropshadow(gaussian, #ff0033, 20, 0.4, 0, 0);
+    -fx-background-color: rgba(0, 0, 0, 0.9);
+    -fx-background-radius: 15;
+    -fx-border-color: #ff0033;
+    -fx-border-width: 3;
+    -fx-border-radius: 15;
+    -fx-padding: 30;
+    -fx-alignment: center;
+}

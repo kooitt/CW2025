@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Text?>
+
+<StackPane xmlns="http://javafx.com/javafx"
+           xmlns:fx="http://javafx.com/fxml"
+           fx:controller="com.comp2042.MainMenuController"
+           prefHeight="600.0" prefWidth="800.0"
+           styleClass="root-panel">
+
+    <VBox fx:id="mainContainer" alignment="CENTER" spacing="25">
+        <padding>
+            <Insets top="40" right="40" bottom="40" left="40"/>
+        </padding>
+
+        <VBox alignment="CENTER" spacing="5">
+            <Text text="TETRIS" styleClass="title-text"/>
+        </VBox>
+
+        <VBox prefHeight="30" /> <Button text="NEW GAME"
+                                         onAction="#onPlayClicked"
+                                         styleClass="neon-button, green-neon"
+                                         prefWidth="250"/>
+
+        <Button text="LEADERBOARD"
+                onAction="#onScoresClicked"
+                styleClass="neon-button, blue-neon"
+                prefWidth="250"/>
+
+        <Button text="SETTINGS"
+                onAction="#onSettingsClicked"
+                styleClass="neon-button, purple-neon"
+                prefWidth="250"/>
+
+        <Button text="QUIT"
+                onAction="#onExitClicked"
+                styleClass="neon-button, red-neon"
+                prefWidth="250"/>
+    </VBox>
+</StackPane>

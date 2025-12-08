@@ -6,27 +6,25 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
-import java.net.URL;
-import java.util.ResourceBundle;
-
 public class Main extends Application {
 
     @Override
     public void start(Stage primaryStage) throws Exception {
+        // Load the main menu FXML
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/mainMenu.fxml"));
+        Parent root = loader.load();
 
-        URL location = getClass().getClassLoader().getResource("gameLayout.fxml");
-        ResourceBundle resources = null;
-        FXMLLoader fxmlLoader = new FXMLLoader(location, resources);
-        Parent root = fxmlLoader.load();
-        GuiController c = fxmlLoader.getController();
+        primaryStage.setTitle("Tetris - CW 2025");
+        Scene scene = new Scene(root, 800, 600);
 
-        primaryStage.setTitle("TetrisJFX");
-        Scene scene = new Scene(root, 300, 510);
+        // --- THIS FIXES THE MISSING NEON ---
+        // We must explicitly add the CSS file to the scene
+        scene.getStylesheets().add(getClass().getResource("/window_style.css").toExternalForm());
+
         primaryStage.setScene(scene);
+        primaryStage.setResizable(false);
         primaryStage.show();
-        new GameController(c);
     }
-
 
     public static void main(String[] args) {
         launch(args);

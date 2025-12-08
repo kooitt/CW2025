@@ -204,21 +204,25 @@ public class SimpleBoard implements Board {
     public int getGhostYPosition() {
         // Calculate where the brick would land if dropped straight down
         int[][] currentMatrix = MatrixOperations.copy(currentGameMatrix);
-        Point ghostPosition = new Point(currentOffset);
+        int[][] currentShape = brickRotator.getCurrentShape();
+        int currentX = (int) currentOffset.getX();
+        int currentY = (int) currentOffset.getY();
 
-        // Keep moving down until we hit a conflict
-        while (true) {
-            Point nextPosition = new Point(ghostPosition);
-            nextPosition.translate(0, 1);
-            boolean conflict = MatrixOperations.intersect(currentMatrix, brickRotator.getCurrentShape(),
-                                                         (int) nextPosition.getX(), (int) nextPosition.getY());
+        // Start from current position and move down until we find a conflict
+        int ghostY = currentY;
+
+        // Keep moving down one row at a time until we hit something
+        // Note: matrix is [width][height] but width represents rows (vertical dimension)
+        for (int testY = currentY + 1; testY < width; testY++) {
+            boolean conflict = MatrixOperations.intersect(currentMatrix, currentShape, currentX, testY);
             if (conflict) {
+                // Found a conflict, so ghost position is one row above
                 break;
             }
-            ghostPosition = nextPosition;
+            ghostY = testY;
         }
 
-        return (int) ghostPosition.getY();
+        return ghostY;
     }
 
     @Override

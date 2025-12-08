@@ -57,7 +57,7 @@ public class StartMenuPanel extends StackPane {
 
         // Set background image
         try {
-            String imagePath = getClass().getResource("/background.png").toExternalForm();
+            String imagePath = getClass().getResource("/images/background.png").toExternalForm();
             BackgroundImage bgImage = new BackgroundImage(
                 new javafx.scene.image.Image(imagePath),
                 BackgroundRepeat.NO_REPEAT,
@@ -108,7 +108,7 @@ public class StartMenuPanel extends StackPane {
         logoPane.setPrefSize(800, 600);
 
         try {
-            String logoPath = getClass().getResource("/tetris_logo.png").toExternalForm();
+            String logoPath = getClass().getResource("/images/tetris_logo.png").toExternalForm();
             BackgroundImage logoImage = new BackgroundImage(
                 new Image(logoPath),
                 BackgroundRepeat.NO_REPEAT,

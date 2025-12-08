@@ -46,8 +46,8 @@ public final class GameConstants {
 
     // ===== File Paths =====
 
-    /** Filename for storing high score data */
-    public static final String HIGH_SCORE_FILE = "highscore.txt";
+    /** Resource path for storing high score data */
+    public static final String HIGH_SCORE_FILE = "/highscore.txt";
 
     // ===== Tetromino Definitions =====
 

@@ -2,12 +2,18 @@ package com.comp2042;
 
 import com.comp2042.logic.bricks.Brick;
 import com.comp2042.logic.bricks.BrickGenerator;
-import com.comp2042.logic.bricks.RandomBrickGenerator;
+import com.comp2042.logic.bricks.BagBrickGenerator;
 
 import java.awt.*;
 
 public class SimpleBoard implements Board {
+<<<<<<< Updated upstream
+=======
 
+>>>>>>> Stashed changes
+    private Brick currentBrick;
+    private Brick holdBrick;
+    private boolean holdUsedThisTurn;
     private final int width;
     private final int height;
     private final BrickGenerator brickGenerator;
@@ -20,7 +26,7 @@ public class SimpleBoard implements Board {
         this.width = width;
         this.height = height;
         currentGameMatrix = new int[width][height];
-        brickGenerator = new RandomBrickGenerator();
+        brickGenerator = new BagBrickGenerator();
         brickRotator = new BrickRotator();
         score = new Score();
     }
@@ -83,9 +89,16 @@ public class SimpleBoard implements Board {
 
     @Override
     public boolean createNewBrick() {
-        Brick currentBrick = brickGenerator.getBrick();
+        currentBrick = brickGenerator.getBrick();
         brickRotator.setBrick(currentBrick);
-        currentOffset = new Point(4, 10);
+        currentOffset = new Point(4, 0);
+<<<<<<< Updated upstream
+        holdUsedThisTurn = false;
+=======
+
+        holdUsedThisTurn = false;
+
+>>>>>>> Stashed changes
         return MatrixOperations.intersect(currentGameMatrix, brickRotator.getCurrentShape(), (int) currentOffset.getX(), (int) currentOffset.getY());
     }
 
@@ -96,7 +109,12 @@ public class SimpleBoard implements Board {
 
     @Override
     public ViewData getViewData() {
-        return new ViewData(brickRotator.getCurrentShape(), (int) currentOffset.getX(), (int) currentOffset.getY(), brickGenerator.getNextBrick().getShapeMatrix().get(0));
+<<<<<<< Updated upstream
+         int[][] holdShape = getHoldBrickShape();
+=======
+        int[][] holdShape = getHoldBrickShape();
+>>>>>>> Stashed changes
+        return new ViewData(brickRotator.getCurrentShape(), (int) currentOffset.getX(), (int) currentOffset.getY(), brickGenerator.getNextBrick().getShapeMatrix().get(0),holdShape);
     }
 
     @Override
@@ -117,11 +135,85 @@ public class SimpleBoard implements Board {
         return score;
     }
 
+    @Override
+    public boolean holdCurrentBrick() {
+        if (holdUsedThisTurn) {
+            return false;
+        }
+
+        if (holdBrick == null) {
+            holdBrick = currentBrick;
+            currentBrick = brickGenerator.getBrick();
+        } else {
+        
+            Brick tmp = currentBrick;
+            currentBrick = holdBrick;
+            holdBrick = tmp;
+        }
+
+        brickRotator.setBrick(currentBrick);
+        currentOffset = new Point(4, 0);
+        holdUsedThisTurn = true;
+
+        return true;
+    }
+
+      @Override
+    public int[][] getHoldBrickShape() {
+        if (holdBrick == null) {
+            return null;
+        }
+        return holdBrick.getShapeMatrix().get(0);
+    }
+
+
+
+    @Override
+    public boolean holdCurrentBrick() {
+        //not allow hold again
+        if (holdUsedThisTurn) {
+            return false;
+        }
+
+        if (holdBrick == null) {
+            holdBrick = currentBrick;
+            currentBrick = brickGenerator.getBrick();
+        } else {
+            Brick tmp = currentBrick;
+            currentBrick = holdBrick;
+            holdBrick = tmp;
+        }
+
+        brickRotator.setBrick(currentBrick);
+        currentOffset = new Point(4, 0);
+        holdUsedThisTurn = true;
+
+        return true;
+    }
+
+    @Override
+    public int[][] getHoldBrickShape() {
+        if (holdBrick == null) {
+            return null;
+        }
+        return holdBrick.getShapeMatrix().get(0);
+    }
+
+
+
 
     @Override
     public void newGame() {
         currentGameMatrix = new int[width][height];
         score.reset();
+<<<<<<< Updated upstream
+        holdBrick = null;  
+        holdUsedThisTurn = false;
+
+=======
+        holdBrick = null;
+        holdUsedThisTurn = false;
+>>>>>>> Stashed changes
         createNewBrick();
     }
 }

@@ -1,6 +1,8 @@
 package com.comp2042;
 
 public interface InputEventListener {
+    
+    ViewData onHoldEvent(MoveEvent event);
 
     DownData onDownEvent(MoveEvent event);
 
@@ -9,6 +11,8 @@ public interface InputEventListener {
     ViewData onRightEvent(MoveEvent event);
 
     ViewData onRotateEvent(MoveEvent event);
+
+    ViewData onHoldEvent(MoveEvent event);
 
     void createNewGame();
 }
